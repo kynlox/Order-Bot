@@ -4,102 +4,107 @@
 
 ### Telegram-бот для приёма заявок на разработку — от идеи до оформленной заявки
 
-[![Python](https://img.shields.io/badge/python-3.11+-3776ab?style=flat-square&logo=python)]()
-[![aiogram](https://img.shields.io/badge/aiogram-3.x-2ca5e0?style=flat-square&logo=telegram)]()
-[![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)]()
+[![Python](https://img.shields.io/badge/python-3.11+-3776ab?style=flat-square&logo=python)](https://www.python.org/)
+[![aiogram](https://img.shields.io/badge/aiogram-3.x-2ca5e0?style=flat-square&logo=telegram)](https://docs.aiogram.dev/)
+[![License](https://img.shields.io/badge/license-MIT-green?style=flat-square)](#лицензия)
+[![Platform](https://img.shields.io/badge/platform-Telegram-64748b?style=flat-square&logo=telegram)](https://telegram.org/)
 
+<br>
+
+<a href="https://t.me/YourBotUsername">
+  <img src="https://img.shields.io/badge/▶_Запустить_бота-16a34a?style=for-the-badge" />
+</a>
+&nbsp;
+<a href="https://github.com/kynlox/Order-Bot/issues/new">
+  <img src="https://img.shields.io/badge/🐛_Сообщить_об_ошибке-1e293b?style=for-the-badge" />
+</a>
+&nbsp;
+<a href="https://github.com/kynlox/Order-Bot/issues/new">
+  <img src="https://img.shields.io/badge/💡_Предложить_идею-1e293b?style=for-the-badge" />
+</a>
+
+</div>
+
+<br>
+
+<div align="center">
+<sub>Telegram &nbsp;|&nbsp; FSM-диалог &nbsp;|&nbsp; SQLite &nbsp;|&nbsp; Уведомления администратору</sub>
 </div>
 
 ---
 
 ## Содержание
-- Зачем этот бот
-- Как это работает
-- Технологии
-- Установка и запуск
-- Структура проекта
-- Пример заявки
+
+- [Зачем Order-Bot](#зачем-order-bot)
+- [Возможности](#возможности)
+- [Как это работает](#как-это-работает)
+- [Скриншоты](#скриншоты)
+- [Технологии](#технологии)
+- [Установка и запуск](#установка-и-запуск)
+- [Часто задаваемые вопросы](#часто-задаваемые-вопросы)
+- [Дорожная карта](#дорожная-карта)
+- [Поддержка и обратная связь](#поддержка-и-обратная-связь)
+- [Исходный код](#исходный-код)
+- [Лицензия](#лицензия)
 
 ---
 
-## Зачем этот бот
+## Зачем Order-Bot
 
-Когда заказчик пишет "нужен бот, всё расскажу в лс" — половина деталей
-теряется, а вопросы приходится задавать по кругу. Order-Bot решает это:
-собирает заявку пошагово, по структуре, и сразу присылает оформленный
-результат — ничего не потеряется и не забудется.
+Когда заказчик пишет «нужен бот, всё расскажу в лс» — половина деталей теряется, а вопросы приходится задавать по кругу. Потом «где-то было написано» превращается в ещё один созвон, чтобы вспомнить бюджет и сроки.
+
+**Order-Bot** решает конкретную проблему: собирает заявку пошагово, по структуре, и сразу присылает оформленный результат. Ничего не потеряется и не забудется — ни тип задачи, ни описание, ни бюджет.
+
+---
+
+## Возможности
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**📋 Сбор заявок**
+- Пошаговый диалог через FSM: тип → описание → бюджет → подтверждение
+- 4 типа задач: Telegram-бот, автоматизация, десктоп, другое
+- Валидация описания (минимум 10 символов)
+- Шаг бюджета можно пропустить
+
+**🔔 Уведомления**
+- Готовая заявка мгновенно уходит администратору в Telegram
+- Заявитель получает подтверждение сразу после отправки
+
+</td>
+<td width="50%" valign="top">
+
+**💾 Хранение**
+- Все заявки сохраняются в SQLite (`orders.db`)
+- Дата создания в ISO-формате
+- Функции просмотра: `get_all_orders()` / `get_order()`
+
+**🛡️ Надёжность**
+- `/start` в середине заявки сбрасывает FSM — ничего не «зависает»
+- Некорректные нажатия гасятся без ошибок
+- Секреты и база не попадают в репозиторий (`.gitignore`)
+
+</td>
+</tr>
+</table>
+
+---
 
 ## Как это работает
 
 ```
-Пользователь ──▶ /start ──▶ выбор типа задачи ──▶ описание
-                                              │
-                                        бюджет/сроки
-                                              │
-                              проверка итога ──▶ подтверждение
-                                              │
-                                   заявка в SQLite ──▶ уведомление админу
+Заказчик ──▶ /start ──▶ выбор типа задачи ──▶ описание
+                                            │
+                                      бюджет/сроки
+                                            │
+                        проверка итога ──▶ подтверждение
+                                            │
+                         заявка в SQLite ──▶ уведомление админу
 ```
 
-Бот ведёт пользователя по шагам через FSM: тип задачи → описание →
-бюджет/сроки → подтверждение. Итог сохраняется в SQLite и сразу уходит
-администратору уведомлением в Telegram.
-
-> **Скриншоты/GIF диалога** — скоро здесь: старт → выбор типа →
-> описание → подтверждение.
-
-## Технологии
-- Python 3.11 + aiogram 3.x (Router-based, FSM)
-- SQLite для хранения заявок
-- python-dotenv для конфигурации
-
-## Установка и запуск
-
-1. Клонировать репозиторий
-   ```bash
-   git clone https://github.com/kynlox/Order-Bot
-   cd Order-Bot
-   ```
-2. Установить зависимости
-   ```bash
-   python -m venv venv
-   source venv/bin/activate   # Windows: venv\Scripts\activate
-   pip install -r requirements.txt
-   ```
-3. Скопировать `.env.example` → `.env`, вписать `BOT_TOKEN` и `ADMIN_ID`
-   ```bash
-   cp .env.example .env
-   ```
-   - `BOT_TOKEN` — от [@BotFather](https://t.me/BotFather)
-   - `ADMIN_ID` — твой Telegram ID, узнаётся у [@userinfobot](https://t.me/userinfobot);
-     именно на этот ID бот присылает уведомления о новых заявках
-4. Запустить
-   ```bash
-   python bot.py
-   ```
-
-## Структура проекта
-
-```
-Order-Bot/
-├── bot.py              # точка входа, запуск polling
-├── config.py           # чтение BOT_TOKEN и ADMIN_ID из .env
-├── database.py         # инициализация БД, функции сохранения/чтения заявок
-├── states.py           # FSM-состояния
-├── handlers/
-│   ├── __init__.py
-│   ├── start.py        # /start и главное меню
-│   └── order.py        # вся логика оформления заявки
-├── keyboards.py        # inline-клавиатуры (отдельным модулем, чтобы не дублировать)
-├── requirements.txt
-├── .env.example
-├── .gitignore
-└── README.md
-```
-
-## Пример заявки
-
-Диалог пользователя:
+**Пример диалога заказчика:**
 
 ```
 👋 Привет! Это бот для заявок на разработку.
@@ -123,7 +128,7 @@ Order-Bot/
 Спасибо! Заявка принята, свяжусь с тобой в течение дня 🙌
 ```
 
-Сообщение администратору:
+**Что при этом видит администратор:**
 
 ```
 📥 Новая заявка
@@ -134,13 +139,144 @@ Order-Bot/
 Бюджет/сроки: 10 000 ₽, до конца месяца
 ```
 
-Все заявки хранятся в таблице `orders` базы `orders.db` и доступны для
-просмотра через функции `get_all_orders()` / `get_order()` из `database.py`.
+---
+
+## Скриншоты
+
+<div align="center">
+
+<!--
+  TODO: заменить на реальные скриншоты диалога (рекомендуется 3–4 штуки):
+  старт → выбор типа → описание → подтверждение заявки.
+-->
+<i>Скриншоты диалога появятся здесь после первого публичного запуска.</i>
+
+</div>
+
+---
+
+## Технологии
+
+| Слой | Технология |
+|---|---|
+| Язык | Python 3.11+ |
+| Библиотека | aiogram 3.x (Router-based, FSM) |
+| База данных | SQLite (aiosqlite) |
+| Конфигурация | python-dotenv |
+
+---
+
+## Установка и запуск
+
+```bash
+git clone https://github.com/kynlox/Order-Bot.git
+cd Order-Bot
+python -m venv venv
+source venv/bin/activate     # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+В `.env` вписать:
+
+| Переменная | Значение |
+|---|---|
+| `BOT_TOKEN` | токен от [@BotFather](https://t.me/BotFather) |
+| `ADMIN_ID` | твой Telegram ID (узнаётся у [@userinfobot](https://t.me/userinfobot)) — сюда приходят уведомления о заявках |
+
+Запуск:
+
+```bash
+python bot.py
+```
+
+---
+
+## Часто задаваемые вопросы
+
+<details>
+<summary><b>Как узнать свой Telegram ID для ADMIN_ID?</b></summary>
+<br>
+
+Напиши любое сообщение боту [@userinfobot](https://t.me/userinfobot) — он пришлёт твой числовой ID. Именно его нужно указать в `.env`.
+</details>
+
+<details>
+<summary><b>Что будет, если заказчик пропустит шаг бюджета?</b></summary>
+<br>
+
+В заявке и уведомлении администратору бюджет сохранится как «Не указано». Заказчик может спокойно пройти шаг с кнопкой «Пропустить».
+</details>
+
+<details>
+<summary><b>Куда сохраняются заявки?</b></summary>
+<br>
+
+В файл `orders.db` рядом с ботом, таблица `orders`. Просмотреть можно через `get_all_orders()` из `database.py` или любым SQLite-клиентом.
+</details>
+
+<details>
+<summary><b>Что если пользователь бросит заявку на середине?</b></summary>
+<br>
+
+Ничего страшного — состояние просто останется в памяти, а при следующем `/start` бот сбросит FSM и начнёт заново. «Зависших» диалогов не бывает.
+</details>
+
+<details>
+<summary><b>Может ли бот работать на хостинге 24/7?</b></summary>
+<br>
+
+Да — это обычный long-polling-бот. Достаточно запустить `python bot.py` в `systemd`/`pm2`/Docker или на любом VPS. База SQLite — однофайловая, переносится вместе с проектом.
+</details>
+
+---
+
+## Дорожная карта
+
+- [x] Пошаговое оформление заявки (FSM)
+- [x] Валидация описания
+- [x] Пропуск шага бюджета
+- [x] Сохранение заявок в SQLite
+- [x] Уведомление администратору
+- [ ] Скриншоты/GIF диалога
+- [ ] Панель администратора в боте (просмотр и статусы заявок)
+- [ ] Экспорт заявок в CSV
+- [ ] Второй администратор / несколько получателей
+
+> Порядок пунктов не отражает приоритет — актуальные обсуждения фич смотри в [Issues](https://github.com/kynlox/Order-Bot/issues).
+
+---
+
+## Поддержка и обратная связь
+
+| Что случилось | Куда обращаться |
+|---|---|
+| Нашёл баг | [Создать Bug Report](https://github.com/kynlox/Order-Bot/issues/new) |
+| Есть идея для новой функции | [Создать Feature Request](https://github.com/kynlox/Order-Bot/issues/new) |
+| Вопрос по установке или использованию | [Открыть Issue](https://github.com/kynlox/Order-Bot/issues) |
+
+---
+
+## Исходный код
+
+Исходный код Order-Bot опубликован в этом репозитории. Использование, изменение и распространение разрешено в рамках лицензии MIT.
+
+```bash
+git clone https://github.com/kynlox/Order-Bot.git
+cd Order-Bot
+pip install -r requirements.txt
+cp .env.example .env   # вписать BOT_TOKEN и ADMIN_ID
+python bot.py
+```
+
+---
+
+## Лицензия
+
+Проект распространяется под лицензией [MIT](LICENSE). Используй свободно.
 
 ---
 
 <div align="center">
-
-Проект для портфолио. Сделано на Python + aiogram 3.x.
-
+<sub>Сделано с заботой о деталях.</sub>
 </div>
